@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it" data-version="__V__">
+<head>
+<meta charset="utf-8">
+<title>Flagmate</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="description" content="Scacchi da 2 a 10 giocatori su un campo grande: cattura la bandiera e riportala alla tua base.">
+<meta name="theme-color" content="#17323a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flagmate">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Flagmate">
+<meta property="og:description" content="Scacchi da 2 a 10 giocatori: ruba la bandiera e riportala alla base.">
+<link rel="icon" href="/img/icon-192.png">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Unbounded:wght@700;800&display=swap">
+<link rel="stylesheet" href="/style.css?v=__V__">
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="menu" class="icon" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div id="turn" role="status"></div>
+    <button id="sound" class="icon" aria-label="Suoni"></button>
+  </header>
+  <div id="scores"></div>
+  <main>
+    <canvas id="board" tabindex="0" aria-label="Campo di gioco. Frecce per spostarti, Invio per scegliere."></canvas>
+    <div id="zoom">
+      <button id="zin" class="icon" aria-label="Avvicina"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="zout" class="icon" aria-label="Allontana"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="zfit" class="icon" aria-label="Tutto il campo"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <p id="net" hidden>Connessione persa, mi ricollego…</p>
+  </main>
+  <aside><h2>Cronaca</h2><ol id="log"></ol></aside>
+  <footer>
+    <p id="info"></p>
+    <button id="hint">Suggerisci</button>
+    <button id="undo">Annulla</button>
+  </footer>
+</div>
+
+<div id="veil" hidden>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <section id="v-home" class="sheet">
+    <div class="title">
+      <h1>Flagmate</h1>
+      <p>Scacchi da 2 a 10 giocatori. Ruba la bandiera, riportala a casa.</p>
+    </div>
+    <nav>
+      <button id="resume" class="play red" hidden><canvas data-art="K" data-c="1"></canvas><span>Riprendi<small id="resume-info"></small></span></button>
+      <button id="go-online" class="play gold"><canvas data-art="N" data-c="0"></canvas><span>Con gli amici<small>Ognuno dal suo telefono</small></span></button>
+      <button id="go-local" class="play"><canvas data-art="R" data-c="6"></canvas><span>Su questo dispositivo<small>Contro i bot, o passandosi il telefono</small></span></button>
+      <button id="go-rules" class="play slim">Come si gioca</button>
+    </nav>
+  </section>
+
+  <section id="v-online" class="sheet" hidden>
+    <h1>Con gli amici</h1>
+    <p>Ognuno gioca dal proprio telefono. Uno crea la stanza e manda il link agli altri.</p>
+    <label for="nick">Il tuo nome</label>
+    <input id="nick" maxlength="14" autocomplete="off" placeholder="Come ti chiami?">
+    <button id="create" class="big gold">Crea una stanza</button>
+    <label for="code">Hai un codice?</label>
+    <div class="row"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"><button id="join" class="big">Entra</button></div>
+    <p id="online-err" class="err" role="alert"></p>
+    <button class="big plain back">Indietro</button>
+  </section>
+
+  <section id="v-lobby" class="sheet" hidden>
+    <h1>Stanza <span id="lobby-code"></span></h1>
+    <div class="row"><button id="share" class="big gold">Manda il link</button><button id="copy" class="big">Copia</button></div>
+    <ul id="lobby-list"></ul>
+    <div id="lobby-set"></div>
+    <button id="lobby-start" class="big gold">Inizia la partita</button>
+    <p id="lobby-wait">Aspettiamo che chi ha creato la stanza faccia partire la partita.</p>
+    <button id="lobby-leave" class="big plain">Esci dalla stanza</button>
+  </section>
+
+  <section id="v-local" class="sheet" hidden>
+    <h1>Nuova partita</h1>
+    <div id="local-set"></div>
+    <ul id="local-list"></ul>
+    <button id="local-start" class="big gold">Inizia</button>
+    <button class="big plain back">Indietro</button>
+  </section>
+
+  <section id="v-rules" class="sheet" hidden>
+    <h1>Come si gioca</h1>
+    <p><b>Vinci</b> portando a casa le bandiere richieste (tre, se non cambi). Si passa sopra la bandiera con una pedina qualsiasi e la si riporta su una casella della propria base colorata.</p>
+    <p><b>Si mangia come a scacchi.</b> Torre, alfiere, regina, cavallo e re si muovono come li conosci, fino a 7 caselle per volta. Le rocce fermano tutti, tranne i salti del cavallo.</p>
+    <p><b>Il pedone</b> fa un passo in avanti, indietro o di lato (due in avanti alla prima mossa) e mangia in diagonale in ogni direzione. Arrivato al bordo opposto diventa regina.</p>
+    <p><b>Chi porta la bandiera</b> è più lento: al massimo 3 caselle. Se lo mangi, la bandiera passa a te.</p>
+    <p><b>Il re non ha scacco: si mangia.</b> Parte con uno scudo che lo salva una volta. Chi lo cattura guadagna un punto bandiera, e l'esercito rimasto senza re diventa grigio e immobile.</p>
+    <h2>Le caselle speciali</h2>
+    <ul id="tiles-list"></ul>
+    <p>Quando una casella viene usata, dopo un po' ne compare un'altra altrove. Se si arriva al giro 100, vince chi ha più bandiere.</p>
+    <button class="big gold back">Ho capito</button>
+  </section>
+
+  <section id="v-pause" class="sheet" hidden>
+    <h1>Pausa</h1>
+    <button id="p-resume" class="big gold">Continua</button>
+    <button id="p-rules" class="big">Come si gioca</button>
+    <button id="p-speed" class="big"></button>
+    <button id="p-quit" class="big plain">Torna all'inizio</button>
+  </section>
+
+  <section id="v-end" class="sheet" hidden>
+    <canvas id="end-art" width="260" height="260"></canvas>
+    <h1 id="end-title"></h1>
+    <p id="end-why"></p>
+    <ol id="end-list"></ol>
+    <button id="end-again" class="big gold">Gioca ancora</button>
+    <button id="end-look" class="big">Guarda il campo</button>
+    <button id="end-home" class="big plain">Torna all'inizio</button>
+  </section>
+</div>
+<script src="/engine.js?v=__V__"></script>
+<script src="/art.js?v=__V__"></script>
+<script src="/scene.js?v=__V__"></script>
+<script src="/board.js?v=__V__"></script>
+<script src="/net.js?v=__V__"></script>
+<script src="/sound.js?v=__V__"></script>
+<script src="/main.js?v=__V__"></script>
+<script src="/update.js?v=__V__"></script>
+</body>
+</html>

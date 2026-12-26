@@ -1,0 +1,10 @@
+{
+  "name": "flagmate",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  // La pagina passa dal Worker, che ci scrive dentro la versione: è così che l'app sulla Home si aggiorna da sola.
+  "assets": { "directory": "./web", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/api/*", "/ws/*"] },
+  "version_metadata": { "binding": "VERSION" },
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}
