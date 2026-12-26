@@ -343,6 +343,8 @@ const Main = {
     const code = (new URLSearchParams(location.search).get('r') || '').toUpperCase(), name = $('nick').value;
     if (code) history.replaceState(null, '', '/');
     const go = code || Net.store.get('room');
+    let back = null; try { back = sessionStorage.getItem('flagmate.back'); sessionStorage.removeItem('flagmate.back'); } catch {}
+    if (back && !code && this.saved()) { $('resume').click(); return; }
     if (!go) return;
     this.show('online'); $('code').value = go;
     if (name) this.enter(go);

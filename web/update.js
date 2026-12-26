@@ -18,6 +18,7 @@ const Update = {
     if (done === v) return; // una volta sola per versione, mai in ciclo
     if (Main.busy()) { this.timer = setTimeout(() => this.go(v), 3000); return; }
     sessionStorage.setItem('flagmate.updated', v);
+    if (Main.mode === 'local' && !Main.view) sessionStorage.setItem('flagmate.back', '1'); // si rientra dritti in partita
     location.reload();
   }
 };
